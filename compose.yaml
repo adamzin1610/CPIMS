@@ -1,0 +1,36 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cpims_app
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: mysql:8.4
+    container_name: cpims_database
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cpims_db
+      MYSQL_USER: cpims_user
+      MYSQL_PASSWORD: cpims_dev_password
+      MYSQL_ROOT_PASSWORD: root_dev_only
+    ports:
+      - "3307:3306"
+    volumes:
+      - cpims_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot_dev_only"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cpims_mysql_data:
