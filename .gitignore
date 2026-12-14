@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local database backups
+cpims_backup.sql
+cpims_final_backup.sql
