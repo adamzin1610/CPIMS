@@ -153,6 +153,73 @@
         overflow-wrap: anywhere;
     }
 
+    .member-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .member-topbar .section-heading { margin-bottom: 0; }
+
+    .member-form {
+        display: flex;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px;
+        margin-bottom: 20px;
+        background: #f5f8fb;
+        border: 1px solid #e5eaf0;
+        border-radius: 9px;
+    }
+
+    .member-form-group { flex: 1; min-width: 230px; }
+
+    .member-form label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .member-form select {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: white;
+        color: #263238;
+        font-size: 14px;
+    }
+
+    .member-submit, .member-remove {
+        border: 0;
+        border-radius: 6px;
+        padding: 11px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .member-submit { background: #176b66; color: white; }
+    .member-remove { margin-top: 12px; background: #fee2e2; color: #b91c1c; }
+    .member-role {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 4px 8px;
+        border-radius: 14px;
+        background: #e0f2fe;
+        color: #075985;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .form-error { margin-top: 7px; color: #b91c1c; font-size: 12px; }
+
     .table-wrapper {
         overflow-x: auto;
     }
@@ -319,7 +386,36 @@
     </div>
 
     <div class="section-box">
-        <h2 class="section-heading">Project Members</h2>
+        <div class="member-topbar">
+            <h2 class="section-heading">Project Members</h2>
+            <span class="page-subtitle">{{ $project->members->count() }} assigned member(s)</span>
+        </div>
+
+        @if($canManageMembers)
+            <form method="POST" action="{{ route('projects.members.store', $project) }}" class="member-form">
+                @csrf
+                <div class="member-form-group">
+                    <label for="user_id">Select a team member</label>
+                    <select name="user_id" id="user_id" required>
+                        <option value="">Choose a Site Supervisor or Contractor</option>
+                        @foreach($availableMembers as $availableMember)
+                            <option value="{{ $availableMember->id }}"
+                                {{ old('user_id') == $availableMember->id ? 'selected' : '' }}>
+                                {{ $availableMember->name }} ({{ $availableMember->role?->role_name }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('user_id')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
+                <button type="submit" class="member-submit">+ Assign Member</button>
+            </form>
+
+            @if($availableMembers->isEmpty())
+                <p class="empty-message">There are no additional Site Supervisors or Contractors available to assign.</p>
+            @endif
+        @endif
 
         @if($project->members->count() > 0)
             <div class="member-list">
@@ -327,13 +423,23 @@
                     <div class="member-item">
                         <strong>{{ $member->name }}</strong>
                         <span>{{ $member->email }}</span>
+                        <br>
+                        <span class="member-role">{{ $member->role?->role_name ?? 'No role assigned' }}</span>
+
+                        @if($canManageMembers)
+                            <form method="POST"
+                                  action="{{ route('projects.members.destroy', [$project, $member]) }}"
+                                  onsubmit="return confirm('Remove this member from the project?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="member-remove">Remove Member</button>
+                            </form>
+                        @endif
                     </div>
                 @endforeach
             </div>
         @else
-            <p class="empty-message">
-                No project members have been assigned yet.
-            </p>
+            <p class="empty-message">No project members have been assigned yet.</p>
         @endif
     </div>
 

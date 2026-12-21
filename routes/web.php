@@ -86,6 +86,15 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:Administrator,Project Manager')
         ->name('projects.destroy');
 
+    // Project member management
+    Route::post('/projects/{project}/members', [ProjectController::class, 'addMember'])
+        ->middleware('role:Administrator,Project Manager')
+        ->name('projects.members.store');
+
+    Route::delete('/projects/{project}/members/{user}', [ProjectController::class, 'removeMember'])
+        ->middleware('role:Administrator,Project Manager')
+        ->name('projects.members.destroy');
+
     Route::get('/projects/{project}', [ProjectController::class, 'show'])
         ->name('projects.show');
 
